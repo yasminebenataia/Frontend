@@ -14,6 +14,10 @@ import Chat from "./pages/Chat";
 import Messages from "./pages/Messages";
 import Profile from "./pages/Profile";
 import Dashboard from "./pages/Dashboard";
+import Preferences from "./pages/Preferences";
+import Favorites from "./pages/Favorites";
+import ChatBot from "./components/ChatBot";
+import VoiceChat from "./components/VoiceChat";
 
 export default function App() {
   return (
@@ -28,6 +32,8 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Layout />
+              <ChatBot />
+              <VoiceChat />
             </ProtectedRoute>
           }
         >
@@ -40,6 +46,8 @@ export default function App() {
           <Route path="my-cars" element={<MyCars />} />
           <Route path="messages" element={<Messages />} />
           <Route path="chat/:other_id/:car_id" element={<Chat />} />
+          <Route path="/preferences" element={<Preferences />} />
+          <Route path="/favorites" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="profile" element={<Profile />} />{" "}
           {/* ✅ déplacé avant NotFound */}

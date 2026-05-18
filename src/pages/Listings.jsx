@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { SlidersHorizontal, X, MapPin, Fuel, Gauge } from "lucide-react";
 import axios from "axios";
+import FavoriteButton from "../components/ui/FavoriteButton";  // ✅ AJOUTÉ
 
 const ENERGIES     = ["Essence", "Diesel", "Hybride", "Électrique", "GPL"];
 const CARROSSERIES = ["Berline", "SUV", "Citadine", "Break", "Coupé", "Cabriolet", "Monospace", "Pick-up"];
@@ -224,6 +225,12 @@ export default function Listings() {
                         alt={`${car.make} ${car.model}`}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
+                      
+                      {/* ✅ Bouton favori */}
+                      <div className="absolute top-3 right-3 z-10">
+                        <FavoriteButton carId={car.id} />
+                      </div>
+
                       {/* ✅ Overlay VENDUE si statut === "vendue" */}
                       {car.statut === "vendue" && (
                         <div className="absolute inset-0 bg-black/40 flex items-center justify-center rounded-t-2xl">

@@ -12,10 +12,15 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
-  CheckCircle, // ✅ ajouté
+  CheckCircle,
 } from "lucide-react";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
+import CarViewer3D from "../components/CarViewer3D";
+import Car3DGenerator from "../components/Car3DGenerator";
+import FavoriteButton from "../components/ui/FavoriteButton";
+
+const API_BASE = "http://localhost:8000";
 
 export default function CarDetail() {
   const { id } = useParams();
@@ -31,13 +36,33 @@ export default function CarDetail() {
   const [activePhoto, setActivePhoto] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
+  // ── Modèle 3D ──
+  const [carModelUrl, setCarModelUrl] = useState(null);
+// 🆕 Vérifier si un modèle 3D existe déjà sur le serveur
+useEffect(() => {
+  if (!car?.id) return;
+
+  const modelUrl = `${API_BASE}/3d_models/${car.id}.glb`;
+
+  // Faire un HEAD request pour vérifier l'existence sans télécharger
+  fetch(modelUrl, { method: "HEAD" })
+    .then((res) => {
+      if (res.ok) {
+        console.log("✅ Modèle 3D trouvé sur le serveur:", modelUrl);
+        setCarModelUrl(modelUrl);
+      }
+    })
+    .catch(() => {
+      // Pas de modèle, rien à faire
+    });
+}, [car?.id]);
+  // ── Chargement de la voiture ──
   useEffect(() => {
     axios
-      .get(`http://localhost:8000/cars/${id}`)
+      .get(`${API_BASE}/cars/${id}`)
       .then((res) => {
         setCar(res.data);
-        // ✅ Enregistrer la vue
-        axios.post(`http://localhost:8000/cars/${id}/view`).catch(() => {});
+        axios.post(`${API_BASE}/cars/${id}/view`).catch(() => {});
       })
       .catch(() => setError(true))
       .finally(() => setLoading(false));
@@ -73,7 +98,8 @@ export default function CarDetail() {
 
   const prevPhoto = () =>
     setActivePhoto((p) => (p - 1 + photos.length) % photos.length);
-  const nextPhoto = () => setActivePhoto((p) => (p + 1) % photos.length);
+  const nextPhoto = () =>
+    setActivePhoto((p) => (p + 1) % photos.length);
 
   // Keyboard navigation pour lightbox
   const handleKey = (e) => {
@@ -89,7 +115,7 @@ export default function CarDetail() {
       onKeyDown={handleKey}
       tabIndex={-1}
     >
-      {/* Lightbox */}
+      {/* ── Lightbox ── */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
@@ -137,7 +163,9 @@ export default function CarDetail() {
                   e.stopPropagation();
                   setActivePhoto(i);
                 }}
-                className={`w-2 h-2 rounded-full transition ${i === activePhoto ? "bg-white" : "bg-white/30"}`}
+                className={`w-2 h-2 rounded-full transition ${
+                  i === activePhoto ? "bg-white" : "bg-white/30"
+                }`}
               />
             ))}
           </div>
@@ -148,7 +176,7 @@ export default function CarDetail() {
         </div>
       )}
 
-      {/* Retour */}
+      {/* ── Retour ── */}
       <Link
         to="/"
         className="flex items-center gap-2 text-muted hover:text-white text-sm mb-8 transition"
@@ -157,9 +185,9 @@ export default function CarDetail() {
       </Link>
 
       <div className="grid md:grid-cols-2 gap-10">
-        {/* ── Galerie photos ── */}
+        {/* ── Colonne de gauche : photos + 3D ── */}
         <div>
-          {/* Photo principale */}
+          {/* ── Galerie photos ── */}
           <div
             className="relative rounded-2xl overflow-hidden bg-card border border-border cursor-zoom-in"
             style={{ height: "320px" }}
@@ -186,7 +214,7 @@ export default function CarDetail() {
               {activePhoto + 1} / {photos.length}
             </span>
 
-            {/* Flèches (si plusieurs photos) */}
+            {/* Flèches */}
             {photos.length > 1 && (
               <>
                 <button
@@ -210,13 +238,12 @@ export default function CarDetail() {
               </>
             )}
 
-            {/* Indicateur "Cliquer pour agrandir" */}
             <span className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/50 text-white/70 text-xs px-3 py-1 rounded-full">
               Cliquer pour agrandir
             </span>
           </div>
 
-          {/* Miniatures */}
+          {/* ── Miniatures ── */}
           {photos.length > 1 && (
             <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
               {photos.map((src, idx) => (
@@ -241,9 +268,27 @@ export default function CarDetail() {
               ))}
             </div>
           )}
+
+          {/* ── Section Vue 3D ── */}
+          <div className="mt-6">
+            <p className="text-xs text-muted uppercase tracking-wider mb-2">
+              Vue 3D
+            </p>
+
+            {carModelUrl ? (
+              // ✅ Modèle généré → afficher le viewer interactif
+              <CarViewer3D modelUrl={carModelUrl} />
+            ) : (
+              // ✅ Pas encore de modèle → afficher le générateur
+              <Car3DGenerator
+                carId={car.id}
+                onModelReady={(url) => setCarModelUrl(url)}
+              />
+            )}
+          </div>
         </div>
 
-        {/* ── Infos ── */}
+        {/* ── Colonne de droite : infos ── */}
         <div>
           {car.badge && (
             <span className="inline-block px-3 py-1 bg-primary text-white text-xs rounded-full mb-3">
@@ -251,7 +296,7 @@ export default function CarDetail() {
             </span>
           )}
 
-          {/* ✅ Badge vendue — ajouté juste après car.badge */}
+          {/* Badge vendue */}
           {car.statut === "vendue" && (
             <div className="mb-4 flex items-center gap-3 p-4 bg-primary/10 border border-primary/30 rounded-xl">
               <CheckCircle size={20} className="text-primary flex-shrink-0" />
@@ -266,9 +311,12 @@ export default function CarDetail() {
             </div>
           )}
 
-          <h1 className="text-4xl font-black mb-1">
-            {car.make} {car.model}
-          </h1>
+          <div className="flex items-center justify-between mb-1">
+            <h1 className="text-4xl font-black">
+              {car.make} {car.model}
+            </h1>
+            <FavoriteButton carId={car.id} />
+          </div>
 
           <p className="text-muted flex items-center gap-1 mb-4">
             <MapPin size={14} /> {car.location}
@@ -351,7 +399,7 @@ export default function CarDetail() {
             </div>
           )}
 
-          {/* ✅ Désactiver les boutons contact si vendue */}
+          {/* Boutons contact */}
           {car.statut !== "vendue" ? (
             <div className="flex gap-3">
               <button
@@ -373,7 +421,6 @@ export default function CarDetail() {
               )}
             </div>
           ) : (
-            /* ✅ Message si vendue */
             <div className="py-3 bg-darker border border-border rounded-xl text-center">
               <p className="text-muted text-sm">
                 🚗 Cette voiture n'est plus disponible
@@ -381,7 +428,7 @@ export default function CarDetail() {
             </div>
           )}
 
-          {/* Card contact vendeur (uniquement si non vendue et showContact actif) */}
+          {/* Card contact vendeur */}
           {showContact && car.statut !== "vendue" && (
             <div className="mt-4 bg-card border border-primary/30 rounded-2xl p-5">
               <div className="flex items-center gap-3 mb-4">
@@ -471,7 +518,9 @@ export default function CarDetail() {
 
                   {car.vendeur_telephone && (
                     <a
-                      href={`https://wa.me/${car.vendeur_telephone.replace(/\s/g, "").replace("+", "")}`}
+                      href={`https://wa.me/${car.vendeur_telephone
+                        .replace(/\s/g, "")
+                        .replace("+", "")}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-between w-full px-4 py-3 bg-[#25D366]/10 border border-[#25D366]/30 rounded-xl hover:bg-[#25D366]/20 transition group"

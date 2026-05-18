@@ -9,10 +9,13 @@ import {
   MessageCircle,
   User,
   ChevronDown,
+  Heart,
+  SlidersHorizontal,
 } from "lucide-react";
 import axios from "axios";
 import { useAuth } from "../../context/AuthContext";
-import NotificationPanel from "../NotificationPanel"; // ✅ IMPORT DU BON COMPOSANT
+import { useFavorites } from "../../context/FavoritesContext"; // ✅ import du contexte favoris
+import NotificationPanel from "../NotificationPanel";
 
 // ─────────────────────────────────────────────────────────────
 // Composants réutilisables
@@ -61,9 +64,10 @@ export default function Navbar() {
   const [openProfile, setOpenProfile] = useState(false);
   const [unreadMessages, setUnreadMessages] = useState(0);
   const { user, logout } = useAuth();
+  const { count: favoritesCount } = useFavorites(); // ✅ depuis le contexte
   const token = localStorage.getItem("token");
 
-  // Récupération du nombre de messages non lus (pour le badge Messages)
+  // Messages non lus
   useEffect(() => {
     if (!user) return;
     const fetchUnreadMessages = () => {
@@ -117,12 +121,10 @@ export default function Navbar() {
           ))}
         </div>
 
-        {/* ── Desktop actions (avec NotificationPanel) ── */}
+        {/* ── Desktop actions ── */}
         <div className="hidden md:flex items-center gap-3">
-          {/* ✅ Notifications - le vrai composant */}
           {user && <NotificationPanel />}
 
-          {/* Profil dropdown (si connecté) */}
           {user && (
             <div className="relative">
               <button
@@ -198,6 +200,12 @@ export default function Navbar() {
                         onClick={() => setOpenProfile(false)}
                       />
                       <MenuItem
+                        to="/preferences"
+                        icon={<SlidersHorizontal size={15} />}
+                        label="Mes préférences"
+                        onClick={() => setOpenProfile(false)}
+                      />
+                      <MenuItem
                         to="/my-cars"
                         icon={<History size={16} />}
                         label="Mes annonces"
@@ -207,6 +215,13 @@ export default function Navbar() {
                         to="/sell"
                         icon={<Car size={16} />}
                         label="Vendre ma voiture"
+                        onClick={() => setOpenProfile(false)}
+                      />
+                      <MenuItem
+                        to="/favorites"
+                        icon={<Heart size={16} className="text-primary fill-primary" />}
+                        label="Mes favoris"
+                        badge={favoritesCount > 0 ? favoritesCount : null}
                         onClick={() => setOpenProfile(false)}
                       />
                       <MenuItem
@@ -237,7 +252,6 @@ export default function Navbar() {
             </div>
           )}
 
-          {/* Si pas connecté, afficher bouton Connexion */}
           {!user && (
             <Link
               to="/login"
@@ -257,7 +271,6 @@ export default function Navbar() {
       {/* Mobile menu */}
       {open && (
         <div className="md:hidden bg-darker border-t border-border px-6 py-6 flex flex-col gap-8">
-          {/* Liens principaux */}
           {links.map((l) => (
             <NavLink
               key={l.to}
@@ -294,7 +307,6 @@ export default function Navbar() {
                 </div>
               </div>
 
-              {/* Menu mobile */}
               <MobileMenuItem
                 to="/profile"
                 icon={<User size={14} />}
@@ -302,16 +314,35 @@ export default function Navbar() {
                 onClick={() => setOpen(false)}
               />
               <MobileMenuItem
-                to="/messages"
-                icon={<MessageCircle size={14} />}
-                label="Messages"
-                badge={unreadMessages}
+                to="/preferences"
+                icon={<SlidersHorizontal size={14} />}
+                label="Mes préférences"
                 onClick={() => setOpen(false)}
               />
               <MobileMenuItem
                 to="/my-cars"
                 icon={<History size={14} />}
                 label="Mes annonces"
+                onClick={() => setOpen(false)}
+              />
+              <MobileMenuItem
+                to="/sell"
+                icon={<Car size={14} />}
+                label="Vendre ma voiture"
+                onClick={() => setOpen(false)}
+              />
+              <MobileMenuItem
+                to="/favorites"
+                icon={<Heart size={14} className="text-primary fill-primary" />}
+                label="Mes favoris"
+                badge={favoritesCount}
+                onClick={() => setOpen(false)}
+              />
+              <MobileMenuItem
+                to="/messages"
+                icon={<MessageCircle size={14} />}
+                label="Messages"
+                badge={unreadMessages}
                 onClick={() => setOpen(false)}
               />
 

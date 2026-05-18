@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   User, Phone, MapPin, FileText, Camera,
-  Save, Lock, Eye, EyeOff, CheckCircle, AlertCircle, Mail
+  Save, Lock, Eye, EyeOff, CheckCircle, AlertCircle, Mail,
+  Shield, UserCircle, X, LogOut
 } from "lucide-react";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
@@ -24,24 +25,16 @@ export default function Profile() {
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
   const [avatarLoading, setAvatarLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState("info");
+  const [avatarPreview, setAvatarPreview] = useState(null);
 
   const [form, setForm] = useState({
-    nom: "",
-    prenom: "",
-    email: "",
-    telephone: "",
-    gouvernorat: "",
-    bio: "",
-    current_password: "",
-    new_password: "",
-    confirm_password: ""
+    nom: "", prenom: "", email: "", telephone: "",
+    gouvernorat: "", bio: "",
+    current_password: "", new_password: "", confirm_password: ""
   });
 
-  const [showPw, setShowPw] = useState({
-    current: false,
-    new: false,
-    confirm: false
-  });
+  const [showPw, setShowPw] = useState({ current: false, new: false, confirm: false });
 
   useEffect(() => {
     axios.get("http://localhost:8000/auth/profile", {
@@ -49,15 +42,10 @@ export default function Profile() {
     }).then(res => {
       setProfile(res.data);
       setForm({
-        nom: res.data.nom || "",
-        prenom: res.data.prenom || "",
-        email: res.data.email || "",
-        telephone: res.data.telephone || "",
-        gouvernorat: res.data.gouvernorat || "",
-        bio: res.data.bio || "",
-        current_password: "",
-        new_password: "",
-        confirm_password: ""
+        nom: res.data.nom || "", prenom: res.data.prenom || "",
+        email: res.data.email || "", telephone: res.data.telephone || "",
+        gouvernorat: res.data.gouvernorat || "", bio: res.data.bio || "",
+        current_password: "", new_password: "", confirm_password: ""
       });
       setLoading(false);
     }).catch(() => setLoading(false));
@@ -68,104 +56,65 @@ export default function Profile() {
   const handleAvatar = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => setAvatarPreview(reader.result);
+    reader.readAsDataURL(file);
     setAvatarLoading(true);
     try {
       const fd = new FormData();
       fd.append("file", file);
       const res = await axios.post("http://localhost:8000/auth/avatar", fd, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "multipart/form-data"
-        }
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" }
       });
       const newAvatarUrl = res.data.avatar_url;
       setProfile(p => ({ ...p, avatar_url: newAvatarUrl }));
       updateUser({ avatar_url: newAvatarUrl });
+      setAvatarPreview(null);
     } catch {
       setError("Erreur lors du téléchargement de la photo.");
+      setAvatarPreview(null);
     } finally {
       setAvatarLoading(false);
     }
   };
 
   const handleSave = async () => {
-    setError("");
-    setSuccess("");
-
+    setError(""); setSuccess("");
     if (form.new_password || form.confirm_password) {
-      if (form.new_password !== form.confirm_password) {
-        setError("Les nouveaux mots de passe ne correspondent pas.");
-        return;
-      }
-      if (form.new_password.length < 6) {
-        setError("Le nouveau mot de passe doit contenir au moins 6 caractères.");
-        return;
-      }
+      if (form.new_password !== form.confirm_password) { setError("Les nouveaux mots de passe ne correspondent pas."); return; }
+      if (form.new_password.length < 6) { setError("Le nouveau mot de passe doit contenir au moins 6 caractères."); return; }
     }
-
     const emailChanged = form.email !== profile?.email;
     const passwordChanged = form.new_password.length > 0;
     if ((emailChanged || passwordChanged) && !form.current_password) {
-      setError("Veuillez saisir votre mot de passe actuel pour modifier l'email ou le mot de passe.");
-      return;
+      setError("Veuillez saisir votre mot de passe actuel pour modifier l'email ou le mot de passe."); return;
     }
-
     setSaving(true);
     try {
       const payload = {
-        nom: form.nom || null,
-        prenom: form.prenom || null,
-        telephone: form.telephone || null,
-        gouvernorat: form.gouvernorat || null,
-        bio: form.bio || null,
-        email: emailChanged ? form.email : null,
+        nom: form.nom || null, prenom: form.prenom || null,
+        telephone: form.telephone || null, gouvernorat: form.gouvernorat || null,
+        bio: form.bio || null, email: emailChanged ? form.email : null,
         current_password: (emailChanged || passwordChanged) ? form.current_password : null,
         new_password: passwordChanged ? form.new_password : null
       };
-
       const res = await axios.put("http://localhost:8000/auth/profile", payload, {
         headers: { Authorization: `Bearer ${token}` }
       });
-
       if (res.data.access_token) {
-        const newToken = res.data.access_token;
-        localStorage.setItem("token", newToken);
-        axios.defaults.headers.common["Authorization"] = `Bearer ${newToken}`;
+        localStorage.setItem("token", res.data.access_token);
+        axios.defaults.headers.common["Authorization"] = `Bearer ${res.data.access_token}`;
       }
-
       const updatedUser = {
-        id: res.data.id,
-        nom: res.data.nom,
-        prenom: res.data.prenom,
-        email: res.data.email,
-        telephone: res.data.telephone,
-        gouvernorat: res.data.gouvernorat,
-        bio: res.data.bio,
+        id: res.data.id, nom: res.data.nom, prenom: res.data.prenom,
+        email: res.data.email, telephone: res.data.telephone,
+        gouvernorat: res.data.gouvernorat, bio: res.data.bio,
         avatar_url: res.data.avatar_url || profile?.avatar_url
       };
-
-      updateUser(updatedUser);
-      setProfile(updatedUser);
-      setForm({
-        ...form,
-        nom: updatedUser.nom || "",
-        prenom: updatedUser.prenom || "",
-        email: updatedUser.email || "",
-        telephone: updatedUser.telephone || "",
-        gouvernorat: updatedUser.gouvernorat || "",
-        bio: updatedUser.bio || "",
-        current_password: "",
-        new_password: "",
-        confirm_password: ""
-      });
-
-      setSuccess("Profil mis à jour avec succès ! Redirection vers la connexion...");
-
-      // ✅ Déconnexion + redirection vers login
-      setTimeout(() => {
-        logout();
-        navigate("/login");
-      }, 2000);
+      updateUser(updatedUser); setProfile(updatedUser);
+      setForm({ ...form, ...updatedUser, current_password: "", new_password: "", confirm_password: "" });
+      setSuccess("Profil mis à jour avec succès ! Redirection...");
+      setTimeout(() => { logout(); navigate("/login"); }, 2000);
     } catch (e) {
       setError(e.response?.data?.detail || "Erreur lors de la mise à jour.");
     } finally {
@@ -173,260 +122,552 @@ export default function Profile() {
     }
   };
 
+  const initiale = profile?.prenom?.charAt(0).toUpperCase() || profile?.nom?.charAt(0).toUpperCase() || "U";
+
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto px-6 py-20 text-center">
-        <div className="animate-spin border-2 border-primary border-t-transparent rounded-full w-10 h-10 mx-auto" />
-        <p className="text-muted mt-4">Chargement du profil...</p>
-      </div>
+      <>
+        <style>{`
+          @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+          .prf-root { font-family: 'DM Sans', sans-serif; }
+        `}</style>
+        <div className="prf-root min-h-screen flex items-center justify-center" style={{ background: "#0a0a0f" }}>
+          <div style={{ textAlign: "center" }}>
+            <div style={{ width: 48, height: 48, borderRadius: "50%", border: "3px solid rgba(230,57,70,0.2)", borderTopColor: "#e63946", animation: "spin 0.8s linear infinite", margin: "0 auto" }} />
+            <p style={{ color: "rgba(255,255,255,0.4)", marginTop: 16, fontSize: 14 }}>Chargement...</p>
+          </div>
+          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+        </div>
+      </>
     );
   }
 
-  const initiale = profile?.prenom?.charAt(0).toUpperCase() || "U";
-
   return (
-    <div className="max-w-3xl mx-auto px-6 py-10">
-      {/* Header avec avatar */}
-      <div className="bg-card border border-border rounded-2xl p-8 mb-6">
-        <div className="flex items-center gap-6">
-          <div className="relative">
-            <div className="w-24 h-24 rounded-full overflow-hidden bg-primary/20 border-2 border-primary/30 flex items-center justify-center">
-              {profile?.avatar_url ? (
-                <img src={profile.avatar_url} alt="avatar" className="w-full h-full object-cover" />
-              ) : (
-                <span className="text-primary font-black text-4xl">{initiale}</span>
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+        * { box-sizing: border-box; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(16px); }
+          to   { opacity: 1; transform: none; }
+        }
+
+        .prf-root {
+          font-family: 'DM Sans', sans-serif;
+          min-height: 100vh;
+          background: #0a0a0f;
+          padding: 40px 16px 60px;
+          position: relative;
+          overflow-x: hidden;
+        }
+
+        .prf-root::before {
+          content: '';
+          position: fixed; top: -200px; right: -200px;
+          width: 600px; height: 600px;
+          background: radial-gradient(circle, rgba(230,57,70,0.06) 0%, transparent 70%);
+          pointer-events: none; z-index: 0;
+        }
+
+        .prf-wrap {
+          max-width: 720px; margin: 0 auto;
+          position: relative; z-index: 1;
+          animation: fadeUp 0.4s ease;
+        }
+
+        /* ── Page title ── */
+        .prf-title {
+          font-size: 28px; font-weight: 800;
+          color: rgba(255,255,255,0.95); margin-bottom: 4px;
+        }
+        .prf-subtitle { font-size: 14px; color: rgba(255,255,255,0.35); margin-bottom: 32px; }
+
+        /* ── Hero card ── */
+        .prf-hero {
+          background: linear-gradient(135deg, rgba(230,57,70,0.08) 0%, rgba(255,255,255,0.03) 100%);
+          border: 1px solid rgba(230,57,70,0.18);
+          border-radius: 24px;
+          padding: 28px;
+          display: flex; align-items: center; gap: 24px;
+          margin-bottom: 28px;
+          position: relative; overflow: hidden;
+        }
+        .prf-hero::after {
+          content: '';
+          position: absolute; top: 0; right: 0;
+          width: 200px; height: 200px;
+          background: radial-gradient(circle, rgba(230,57,70,0.08) 0%, transparent 70%);
+          pointer-events: none;
+        }
+
+        .prf-avatar-wrap { position: relative; flex-shrink: 0; }
+        .prf-avatar {
+          width: 88px; height: 88px; border-radius: 22px;
+          background: linear-gradient(135deg, #e63946, #9b2335);
+          display: flex; align-items: center; justify-content: center;
+          font-size: 32px; font-weight: 800; color: white;
+          overflow: hidden;
+          box-shadow: 0 8px 32px rgba(230,57,70,0.3);
+          border: 2px solid rgba(230,57,70,0.3);
+        }
+        .prf-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .prf-avatar-btn {
+          position: absolute; bottom: -6px; right: -6px;
+          width: 30px; height: 30px; border-radius: 10px;
+          background: #e63946;
+          display: flex; align-items: center; justify-content: center;
+          cursor: pointer; border: 2px solid #0a0a0f;
+          transition: all 0.2s;
+        }
+        .prf-avatar-btn:hover { background: #c1121f; transform: scale(1.1); }
+
+        .prf-hero-info { flex: 1; min-width: 0; }
+        .prf-hero-name {
+          font-size: 22px; font-weight: 800;
+          color: rgba(255,255,255,0.95); margin-bottom: 4px;
+        }
+        .prf-hero-email {
+          font-size: 13px; color: rgba(255,255,255,0.4);
+          display: flex; align-items: center; gap: 5px; margin-bottom: 10px;
+        }
+        .prf-hero-badge {
+          display: inline-flex; align-items: center; gap: 6px;
+          background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.2);
+          border-radius: 20px; padding: 3px 10px;
+          font-size: 11px; font-weight: 600; color: #22c55e;
+        }
+
+        /* ── Tabs ── */
+        .prf-tabs {
+          display: flex; gap: 4px;
+          background: rgba(255,255,255,0.04);
+          border: 1px solid rgba(255,255,255,0.07);
+          border-radius: 16px; padding: 4px;
+          margin-bottom: 24px;
+        }
+        .prf-tab {
+          flex: 1; display: flex; align-items: center; justify-content: center;
+          gap: 8px; padding: 10px 16px;
+          border-radius: 12px; border: none; cursor: pointer;
+          font-family: 'DM Sans', sans-serif;
+          font-size: 13px; font-weight: 600;
+          transition: all 0.2s; background: transparent;
+          color: rgba(255,255,255,0.35);
+        }
+        .prf-tab:hover { color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.04); }
+        .prf-tab.active {
+          background: rgba(230,57,70,0.15);
+          color: #e63946;
+          border: 1px solid rgba(230,57,70,0.25);
+        }
+
+        /* ── Card ── */
+        .prf-card {
+          background: rgba(255,255,255,0.03);
+          border: 1px solid rgba(255,255,255,0.07);
+          border-radius: 20px; padding: 28px;
+          margin-bottom: 16px;
+        }
+
+        .prf-card-title {
+          font-size: 14px; font-weight: 700;
+          color: rgba(255,255,255,0.6);
+          text-transform: uppercase; letter-spacing: 0.07em;
+          margin-bottom: 20px;
+          display: flex; align-items: center; gap: 8px;
+        }
+        .prf-card-title::after {
+          content: ''; flex: 1; height: 1px;
+          background: rgba(255,255,255,0.06);
+        }
+
+        /* ── Form grid ── */
+        .prf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 540px) { .prf-grid { grid-template-columns: 1fr; } }
+
+        /* ── Field ── */
+        .prf-field { display: flex; flex-direction: column; gap: 6px; }
+        .prf-label {
+          font-size: 12px; font-weight: 600;
+          color: rgba(255,255,255,0.45);
+          text-transform: uppercase; letter-spacing: 0.06em;
+          display: flex; align-items: center; gap: 6px;
+        }
+        .prf-label-badge {
+          background: rgba(245,158,11,0.15);
+          border: 1px solid rgba(245,158,11,0.25);
+          color: #f59e0b; font-size: 10px; font-weight: 700;
+          border-radius: 6px; padding: 1px 6px;
+        }
+
+        .prf-input {
+          background: rgba(255,255,255,0.04);
+          border: 1.5px solid rgba(255,255,255,0.08);
+          border-radius: 12px; padding: 11px 14px;
+          color: rgba(255,255,255,0.9);
+          font-family: 'DM Sans', sans-serif;
+          font-size: 14px; font-weight: 500;
+          outline: none; transition: all 0.2s;
+          width: 100%;
+        }
+        .prf-input:focus {
+          border-color: rgba(230,57,70,0.5);
+          background: rgba(230,57,70,0.04);
+          box-shadow: 0 0 0 3px rgba(230,57,70,0.08);
+        }
+        .prf-input::placeholder { color: rgba(255,255,255,0.2); }
+        .prf-input option { background: #1a1a24; color: white; }
+
+        .prf-textarea {
+          background: rgba(255,255,255,0.04);
+          border: 1.5px solid rgba(255,255,255,0.08);
+          border-radius: 12px; padding: 11px 14px;
+          color: rgba(255,255,255,0.9);
+          font-family: 'DM Sans', sans-serif;
+          font-size: 14px; font-weight: 500;
+          outline: none; transition: all 0.2s;
+          width: 100%; resize: none;
+        }
+        .prf-textarea:focus {
+          border-color: rgba(230,57,70,0.5);
+          background: rgba(230,57,70,0.04);
+          box-shadow: 0 0 0 3px rgba(230,57,70,0.08);
+        }
+        .prf-textarea::placeholder { color: rgba(255,255,255,0.2); }
+
+        /* Password input */
+        .prf-pw-wrap { position: relative; }
+        .prf-pw-wrap .prf-input { padding-right: 44px; }
+        .prf-pw-toggle {
+          position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+          background: none; border: none; cursor: pointer;
+          color: rgba(255,255,255,0.3); transition: color 0.2s;
+          display: flex; align-items: center;
+        }
+        .prf-pw-toggle:hover { color: rgba(255,255,255,0.7); }
+
+        /* Password strength */
+        .prf-pw-checks {
+          background: rgba(255,255,255,0.03);
+          border: 1px solid rgba(255,255,255,0.07);
+          border-radius: 12px; padding: 14px 16px;
+          display: flex; flex-direction: column; gap: 8px;
+        }
+        .prf-pw-check {
+          display: flex; align-items: center; gap: 8px;
+          font-size: 12px; font-weight: 500;
+        }
+        .prf-pw-check-icon {
+          width: 18px; height: 18px; border-radius: 6px;
+          display: flex; align-items: center; justify-content: center;
+          flex-shrink: 0;
+        }
+        .prf-pw-check.ok .prf-pw-check-icon { background: rgba(34,197,94,0.15); }
+        .prf-pw-check.ok { color: #22c55e; }
+        .prf-pw-check.nok .prf-pw-check-icon { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
+        .prf-pw-check.nok { color: rgba(255,255,255,0.3); }
+
+        /* Alerts */
+        .prf-alert {
+          border-radius: 14px; padding: 14px 16px;
+          display: flex; align-items: flex-start; gap: 10px;
+          font-size: 13px; font-weight: 500;
+          margin-bottom: 16px;
+        }
+        .prf-alert.success {
+          background: rgba(34,197,94,0.08);
+          border: 1px solid rgba(34,197,94,0.2);
+          color: #22c55e;
+        }
+        .prf-alert.error {
+          background: rgba(230,57,70,0.08);
+          border: 1px solid rgba(230,57,70,0.2);
+          color: #f87171;
+        }
+
+        /* Save button */
+        .prf-save-btn {
+          width: 100%; padding: 14px;
+          background: linear-gradient(135deg, #e63946, #c1121f);
+          color: white; border: none; border-radius: 14px;
+          font-family: 'DM Sans', sans-serif;
+          font-size: 15px; font-weight: 700;
+          cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+          transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+          box-shadow: 0 4px 20px rgba(230,57,70,0.3);
+        }
+        .prf-save-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(230,57,70,0.4); }
+        .prf-save-btn:active { transform: scale(0.98); }
+        .prf-save-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        /* Stats footer */
+        .prf-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+        @media (max-width: 480px) { .prf-stats { grid-template-columns: 1fr; } }
+
+        .prf-stat {
+          background: rgba(255,255,255,0.03);
+          border: 1px solid rgba(255,255,255,0.07);
+          border-radius: 16px; padding: 16px;
+        }
+        .prf-stat-label { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+        .prf-stat-value { font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.85); }
+      `}</style>
+
+      <div className="prf-root">
+        <div className="prf-wrap">
+
+          {/* Title */}
+          <h1 className="prf-title">Mon Profil</h1>
+          <p className="prf-subtitle">Gérez vos informations personnelles et votre sécurité</p>
+
+          {/* ── Hero ── */}
+          <div className="prf-hero">
+            <div className="prf-avatar-wrap">
+              <div className="prf-avatar">
+                {avatarPreview
+                  ? <img src={avatarPreview} alt="preview" />
+                  : profile?.avatar_url
+                    ? <img src={profile.avatar_url} alt="avatar" />
+                    : initiale
+                }
+              </div>
+              <label className="prf-avatar-btn">
+                {avatarLoading
+                  ? <div style={{ width: 14, height: 14, borderRadius: "50%", border: "2px solid rgba(255,255,255,0.3)", borderTopColor: "white", animation: "spin 0.6s linear infinite" }} />
+                  : <Camera size={14} color="white" />
+                }
+                <input type="file" accept="image/*" onChange={handleAvatar} style={{ display: "none" }} />
+              </label>
+              {avatarPreview && (
+                <button
+                  onClick={() => setAvatarPreview(null)}
+                  style={{ position: "absolute", top: -6, right: -6, width: 22, height: 22, borderRadius: "50%", background: "#e63946", border: "2px solid #0a0a0f", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+                >
+                  <X size={10} color="white" />
+                </button>
               )}
             </div>
-            <label className="absolute bottom-0 right-0 w-8 h-8 bg-primary hover:bg-red-700 rounded-full flex items-center justify-center cursor-pointer transition shadow-lg">
-              {avatarLoading ? (
-                <span className="animate-spin border-2 border-white/30 border-t-white rounded-full w-4 h-4" />
-              ) : (
-                <Camera size={14} className="text-white" />
-              )}
-              <input type="file" accept="image/*" onChange={handleAvatar} className="hidden" />
-            </label>
-          </div>
-          <div>
-            <h1 className="text-2xl font-black text-white">
-              {profile?.prenom} {profile?.nom}
-            </h1>
-            <p className="text-muted text-sm mt-1">{profile?.email}</p>
-            {profile?.gouvernorat && (
-              <p className="text-muted text-xs flex items-center gap-1 mt-1">
-                <MapPin size={12} /> {profile.gouvernorat}
-              </p>
-            )}
-            <p className="text-muted text-xs mt-2">
-              Membre depuis {new Date(profile?.created_at).toLocaleDateString("fr-TN", { month: "long", year: "numeric" })}
-            </p>
-          </div>
-        </div>
-        {profile?.bio && (
-          <p className="text-muted text-sm mt-4 pt-4 border-t border-border/50 italic">
-            "{profile.bio}"
-          </p>
-        )}
-      </div>
 
-      {/* Formulaire unique */}
-      <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
-        <h2 className="font-bold text-sm uppercase tracking-wider text-primary">
-          Modifier mes informations
-        </h2>
-
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="text-xs text-muted uppercase tracking-wider block mb-1">Prénom</label>
-            <div className="relative">
-              <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-              <input
-                type="text"
-                value={form.prenom}
-                onChange={(e) => setField("prenom", e.target.value)}
-                className="w-full bg-darker border border-border text-white text-sm pl-9 pr-4 py-3 rounded-xl outline-none focus:border-primary transition"
-                placeholder="Votre prénom"
-              />
+            <div className="prf-hero-info">
+              <div className="prf-hero-name">
+                {profile?.prenom} {profile?.nom}
+              </div>
+              <div className="prf-hero-email">
+                <Mail size={13} />
+                {profile?.email}
+              </div>
+              <div className="prf-hero-badge">
+                <span style={{ width: 6, height: 6, background: "#22c55e", borderRadius: "50%" }} />
+                Compte actif
+              </div>
             </div>
           </div>
-          <div>
-            <label className="text-xs text-muted uppercase tracking-wider block mb-1">Nom</label>
-            <div className="relative">
-              <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-              <input
-                type="text"
-                value={form.nom}
-                onChange={(e) => setField("nom", e.target.value)}
-                className="w-full bg-darker border border-border text-white text-sm pl-9 pr-4 py-3 rounded-xl outline-none focus:border-primary transition"
-                placeholder="Votre nom"
-              />
-            </div>
-          </div>
-        </div>
 
-        <div>
-          <label className="text-xs text-muted uppercase tracking-wider block mb-1">
-            Email
-            {form.email !== profile?.email && (
-              <span className="ml-2 text-yellow-400 normal-case text-[10px]">⚠ modifié — mot de passe requis</span>
-            )}
-          </label>
-          <div className="relative">
-            <Mail size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
-              type="email"
-              value={form.email}
-              onChange={(e) => setField("email", e.target.value)}
-              className="w-full bg-darker border border-border text-white text-sm pl-9 pr-4 py-3 rounded-xl outline-none focus:border-primary transition"
-              placeholder="votre@email.com"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="text-xs text-muted uppercase tracking-wider block mb-1">Téléphone</label>
-          <div className="relative">
-            <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
-              type="tel"
-              value={form.telephone}
-              onChange={(e) => setField("telephone", e.target.value)}
-              className="w-full bg-darker border border-border text-white text-sm pl-9 pr-4 py-3 rounded-xl outline-none focus:border-primary transition"
-              placeholder="Ex: 22 222 222"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="text-xs text-muted uppercase tracking-wider block mb-1">Gouvernorat</label>
-          <div className="relative">
-            <MapPin size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <select
-              value={form.gouvernorat}
-              onChange={(e) => setField("gouvernorat", e.target.value)}
-              className="w-full bg-darker border border-border text-white text-sm pl-9 pr-4 py-3 rounded-xl outline-none focus:border-primary transition appearance-none"
+          {/* ── Tabs ── */}
+          <div className="prf-tabs">
+            <button
+              className={`prf-tab ${activeTab === "info" ? "active" : ""}`}
+              onClick={() => setActiveTab("info")}
             >
-              <option value="">Sélectionner...</option>
-              {GOUVERNORATS.map(g => <option key={g}>{g}</option>)}
-            </select>
+              <UserCircle size={16} />
+              Informations
+            </button>
+            <button
+              className={`prf-tab ${activeTab === "security" ? "active" : ""}`}
+              onClick={() => setActiveTab("security")}
+            >
+              <Shield size={16} />
+              Sécurité
+            </button>
           </div>
-        </div>
 
-        <div>
-          <label className="text-xs text-muted uppercase tracking-wider block mb-1">Bio</label>
-          <div className="relative">
-            <FileText size={14} className="absolute left-3 top-3.5 text-muted" />
-            <textarea
-              value={form.bio}
-              onChange={(e) => setField("bio", e.target.value)}
-              rows={3}
-              placeholder="Décrivez-vous en quelques mots..."
-              className="w-full bg-darker border border-border text-white text-sm pl-9 pr-4 py-3 rounded-xl outline-none focus:border-primary transition resize-none"
-            />
-          </div>
-        </div>
-
-        <div className="border-t border-border/50 pt-5 mt-2">
-          <h3 className="font-bold text-sm uppercase tracking-wider text-primary mb-3">Sécurité</h3>
-
-          <div className="mb-4">
-            <label className="text-xs text-muted uppercase tracking-wider block mb-1">
-              Mot de passe actuel <span className="text-primary">*</span>
-            </label>
-            <div className="relative">
-              <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-              <input
-                type={showPw.current ? "text" : "password"}
-                value={form.current_password}
-                onChange={(e) => setField("current_password", e.target.value)}
-                placeholder="Mot de passe actuel"
-                className="w-full bg-darker border border-border text-white text-sm pl-9 pr-10 py-3 rounded-xl outline-none focus:border-primary transition"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPw(p => ({ ...p, current: !p.current }))}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-white"
-              >
-                {showPw.current ? <EyeOff size={14} /> : <Eye size={14} />}
-              </button>
+          {/* ── Alerts ── */}
+          {success && (
+            <div className="prf-alert success">
+              <CheckCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+              {success}
             </div>
-          </div>
-
-          <div className="mb-4">
-            <label className="text-xs text-muted uppercase tracking-wider block mb-1">Nouveau mot de passe</label>
-            <div className="relative">
-              <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-              <input
-                type={showPw.new ? "text" : "password"}
-                value={form.new_password}
-                onChange={(e) => setField("new_password", e.target.value)}
-                placeholder="Laisser vide pour ne pas changer"
-                className="w-full bg-darker border border-border text-white text-sm pl-9 pr-10 py-3 rounded-xl outline-none focus:border-primary transition"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPw(p => ({ ...p, new: !p.new }))}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-white"
-              >
-                {showPw.new ? <EyeOff size={14} /> : <Eye size={14} />}
-              </button>
+          )}
+          {error && (
+            <div className="prf-alert error">
+              <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+              {error}
             </div>
-          </div>
+          )}
 
-          <div className="mb-4">
-            <label className="text-xs text-muted uppercase tracking-wider block mb-1">Confirmer le nouveau mot de passe</label>
-            <div className="relative">
-              <Lock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-              <input
-                type={showPw.confirm ? "text" : "password"}
-                value={form.confirm_password}
-                onChange={(e) => setField("confirm_password", e.target.value)}
-                placeholder="Confirmer le nouveau mot de passe"
-                className="w-full bg-darker border border-border text-white text-sm pl-9 pr-10 py-3 rounded-xl outline-none focus:border-primary transition"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPw(p => ({ ...p, confirm: !p.confirm }))}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-white"
-              >
-                {showPw.confirm ? <EyeOff size={14} /> : <Eye size={14} />}
-              </button>
-            </div>
-            {form.new_password.length > 0 && (
-              <div className="mt-2 space-y-1">
-                <div className={`flex items-center gap-2 text-xs ${form.new_password.length >= 6 ? "text-green-400" : "text-muted"}`}>
-                  <span>{form.new_password.length >= 6 ? "✓" : "○"}</span> Au moins 6 caractères
-                </div>
-                <div className={`flex items-center gap-2 text-xs ${form.new_password === form.confirm_password && form.confirm_password.length > 0 ? "text-green-400" : "text-muted"}`}>
-                  <span>{form.new_password === form.confirm_password && form.confirm_password.length > 0 ? "✓" : "○"}</span> Les mots de passe correspondent
+          {/* ── TAB : Informations ── */}
+          {activeTab === "info" && (
+            <>
+              {/* Identité */}
+              <div className="prf-card">
+                <div className="prf-card-title"><User size={14} />Identité</div>
+                <div className="prf-grid">
+                  <div className="prf-field">
+                    <label className="prf-label">Prénom</label>
+                    <input className="prf-input" type="text" value={form.prenom}
+                      onChange={e => setField("prenom", e.target.value)} placeholder="Votre prénom" />
+                  </div>
+                  <div className="prf-field">
+                    <label className="prf-label">Nom</label>
+                    <input className="prf-input" type="text" value={form.nom}
+                      onChange={e => setField("nom", e.target.value)} placeholder="Votre nom" />
+                  </div>
                 </div>
               </div>
-            )}
-          </div>
-        </div>
 
-        {success && (
-          <div className="flex items-center gap-2 p-3 bg-green-500/10 border border-green-500/30 rounded-xl text-green-400 text-sm">
-            <CheckCircle size={16} /> {success}
-          </div>
-        )}
-        {error && (
-          <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-sm">
-            <AlertCircle size={16} /> {error}
-          </div>
-        )}
+              {/* Contact */}
+              <div className="prf-card">
+                <div className="prf-card-title"><Mail size={14} />Contact</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                  <div className="prf-field">
+                    <label className="prf-label">
+                      Email
+                      {form.email !== profile?.email && (
+                        <span className="prf-label-badge">Modifié</span>
+                      )}
+                    </label>
+                    <input className="prf-input" type="email" value={form.email}
+                      onChange={e => setField("email", e.target.value)} placeholder="votre@email.com" />
+                  </div>
+                  <div className="prf-grid">
+                    <div className="prf-field">
+                      <label className="prf-label"><Phone size={12} />Téléphone</label>
+                      <input className="prf-input" type="tel" value={form.telephone}
+                        onChange={e => setField("telephone", e.target.value)} placeholder="Ex: 22 222 222" />
+                    </div>
+                    <div className="prf-field">
+                      <label className="prf-label"><MapPin size={12} />Gouvernorat</label>
+                      <select className="prf-input" value={form.gouvernorat}
+                        onChange={e => setField("gouvernorat", e.target.value)}>
+                        <option value="">Sélectionner...</option>
+                        {GOUVERNORATS.map(g => <option key={g} value={g}>{g}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-        <button
-          onClick={handleSave}
-          disabled={saving}
-          className="w-full py-3 bg-primary hover:bg-red-700 text-white font-bold rounded-xl transition disabled:opacity-50 flex items-center justify-center gap-2"
-        >
-          {saving ? (
-            <><span className="animate-spin border-2 border-white/30 border-t-white rounded-full w-4 h-4" /> Sauvegarde en cours...</>
-          ) : (
-            <><Save size={16} /> Sauvegarder toutes les modifications</>
+              {/* Bio */}
+              <div className="prf-card">
+                <div className="prf-card-title"><FileText size={14} />À propos</div>
+                <div className="prf-field">
+                  <label className="prf-label">Bio</label>
+                  <textarea className="prf-textarea" rows={3} value={form.bio}
+                    onChange={e => setField("bio", e.target.value)}
+                    placeholder="Décrivez-vous en quelques mots..." />
+                </div>
+              </div>
+            </>
           )}
-        </button>
+
+          {/* ── TAB : Sécurité ── */}
+          {activeTab === "security" && (
+            <div className="prf-card">
+              <div className="prf-card-title"><Shield size={14} />Changer le mot de passe</div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+
+                {/* Current */}
+                <div className="prf-field">
+                  <label className="prf-label">Mot de passe actuel <span style={{ color: "#e63946" }}>*</span></label>
+                  <div className="prf-pw-wrap">
+                    <input className="prf-input" type={showPw.current ? "text" : "password"}
+                      value={form.current_password}
+                      onChange={e => setField("current_password", e.target.value)}
+                      placeholder="Mot de passe actuel" />
+                    <button type="button" className="prf-pw-toggle"
+                      onClick={() => setShowPw(p => ({ ...p, current: !p.current }))}>
+                      {showPw.current ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
+
+                {/* New */}
+                <div className="prf-field">
+                  <label className="prf-label">Nouveau mot de passe</label>
+                  <div className="prf-pw-wrap">
+                    <input className="prf-input" type={showPw.new ? "text" : "password"}
+                      value={form.new_password}
+                      onChange={e => setField("new_password", e.target.value)}
+                      placeholder="Laissez vide pour ne pas changer" />
+                    <button type="button" className="prf-pw-toggle"
+                      onClick={() => setShowPw(p => ({ ...p, new: !p.new }))}>
+                      {showPw.new ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Confirm */}
+                <div className="prf-field">
+                  <label className="prf-label">Confirmer le nouveau mot de passe</label>
+                  <div className="prf-pw-wrap">
+                    <input className="prf-input" type={showPw.confirm ? "text" : "password"}
+                      value={form.confirm_password}
+                      onChange={e => setField("confirm_password", e.target.value)}
+                      placeholder="Confirmez le nouveau mot de passe" />
+                    <button type="button" className="prf-pw-toggle"
+                      onClick={() => setShowPw(p => ({ ...p, confirm: !p.confirm }))}>
+                      {showPw.confirm ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Strength checks */}
+                {form.new_password.length > 0 && (
+                  <div className="prf-pw-checks">
+                    {[
+                      { ok: form.new_password.length >= 6, label: "Au moins 6 caractères" },
+                      { ok: form.new_password === form.confirm_password && form.confirm_password.length > 0, label: "Les mots de passe correspondent" },
+                    ].map((c, i) => (
+                      <div key={i} className={`prf-pw-check ${c.ok ? "ok" : "nok"}`}>
+                        <div className="prf-pw-check-icon">
+                          {c.ok && <CheckCircle size={11} />}
+                        </div>
+                        {c.label}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ── Save ── */}
+          <button className="prf-save-btn" onClick={handleSave} disabled={saving}>
+            {saving
+              ? <><div style={{ width: 18, height: 18, borderRadius: "50%", border: "2.5px solid rgba(255,255,255,0.3)", borderTopColor: "white", animation: "spin 0.7s linear infinite" }} />Sauvegarde...</>
+              : <><Save size={18} />Sauvegarder les modifications</>
+            }
+          </button>
+
+          {/* ── Stats ── */}
+          <div className="prf-stats">
+            <div className="prf-stat">
+              <div className="prf-stat-label">Statut</div>
+              <div className="prf-stat-value" style={{ color: "#22c55e", display: "flex", alignItems: "center", gap: 6 }}>
+                <span style={{ width: 7, height: 7, background: "#22c55e", borderRadius: "50%" }} />
+                Actif
+              </div>
+            </div>
+            <div className="prf-stat">
+              <div className="prf-stat-label">Membre depuis</div>
+              <div className="prf-stat-value">
+                {profile?.created_at
+                  ? new Date(profile.created_at).toLocaleDateString("fr-TN", { month: "short", year: "numeric" })
+                  : "—"}
+              </div>
+            </div>
+            <div className="prf-stat">
+              <div className="prf-stat-label">Dernière modif.</div>
+              <div className="prf-stat-value">
+                {new Date().toLocaleDateString("fr-TN", { day: "numeric", month: "short" })}
+              </div>
+            </div>
+          </div>
+
+        </div>
       </div>
-    </div>
+    </>
   );
 }
