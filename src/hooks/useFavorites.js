@@ -7,7 +7,7 @@ export default function useFavorites() {
 
   useEffect(() => {
     if (!token) return;
-    axios.get("http://localhost:8000/favorites/ids", {
+    axios.get("https://car-tn-predictions.onrender.com/favorites/ids", {
       headers: { Authorization: `Bearer ${token}` }
     })
     .then(res => setFavoriteIds(res.data.ids))
@@ -21,12 +21,12 @@ export default function useFavorites() {
     const isFav = favoriteIds.includes(carId);
     try {
       if (isFav) {
-        await axios.delete(`http://localhost:8000/favorites/${carId}`, {
+        await axios.delete(`https://car-tn-predictions.onrender.com/favorites/${carId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setFavoriteIds(prev => prev.filter(id => id !== carId));
       } else {
-        await axios.post(`http://localhost:8000/favorites/${carId}`, {}, {
+        await axios.post(`https://car-tn-predictions.onrender.com/favorites/${carId}`, {}, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setFavoriteIds(prev => [...prev, carId]);

@@ -20,7 +20,7 @@ import CarViewer3D from "../components/CarViewer3D";
 import Car3DGenerator from "../components/Car3DGenerator";
 import FavoriteButton from "../components/ui/FavoriteButton";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = "https://car-tn-predictions.onrender.com";
 
 export default function CarDetail() {
   const { id } = useParams();

@@ -11,7 +11,7 @@ export default function Messages() {
 
   useEffect(() => {
     axios
-      .get("http://localhost:8000/conversations", {
+      .get("https://car-tn-predictions.onrender.com/conversations", {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = "https://car-tn-predictions.onrender.com";
 
 // ─── Gouvernorats propres extraits depuis les clés brutes du backend ──────────
 // Le backend retourne des valeurs sales comme "KM PRIX NON SPÉCIFIÉ NÉGOCIABLE TUNIS"
@@ -97,7 +97,7 @@ export function useOptions() {
         setError(
           err.response
             ? `Erreur serveur ${err.response.status}: ${err.response.data?.detail || "Inconnue"}`
-            : "Impossible de contacter le backend (http://localhost:8000). Vérifiez que FastAPI est démarré."
+            : "Impossible de contacter le backend (https://car-tn-predictions.onrender.com). Vérifiez que FastAPI est démarré."
         );
       } finally {
         if (!cancelled) setLoading(false);

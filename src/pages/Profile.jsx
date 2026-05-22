@@ -37,7 +37,7 @@ export default function Profile() {
   const [showPw, setShowPw] = useState({ current: false, new: false, confirm: false });
 
   useEffect(() => {
-    axios.get("http://localhost:8000/auth/profile", {
+    axios.get("https://car-tn-predictions.onrender.com/auth/profile", {
       headers: { Authorization: `Bearer ${token}` }
     }).then(res => {
       setProfile(res.data);
@@ -63,7 +63,7 @@ export default function Profile() {
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await axios.post("http://localhost:8000/auth/avatar", fd, {
+      const res = await axios.post("https://car-tn-predictions.onrender.com/auth/avatar", fd, {
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" }
       });
       const newAvatarUrl = res.data.avatar_url;
@@ -98,7 +98,7 @@ export default function Profile() {
         current_password: (emailChanged || passwordChanged) ? form.current_password : null,
         new_password: passwordChanged ? form.new_password : null
       };
-      const res = await axios.put("http://localhost:8000/auth/profile", payload, {
+      const res = await axios.put("https://car-tn-predictions.onrender.com/auth/profile", payload, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.data.access_token) {

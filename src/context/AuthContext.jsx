@@ -18,7 +18,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async (email, password) => {
-    const res = await axios.post("http://localhost:8000/auth/login", { email, password });
+    const res = await axios.post("https://car-tn-predictions.onrender.com/auth/login", { email, password });
     const { access_token, user } = res.data;
     localStorage.setItem("token", access_token);
     localStorage.setItem("user", JSON.stringify(user));
@@ -28,7 +28,7 @@ export function AuthProvider({ children }) {
   };
 
   const register = async (nom, prenom, email, password, telephone) => {
-    const res = await axios.post("http://localhost:8000/auth/register", {
+    const res = await axios.post("https://car-tn-predictions.onrender.com/auth/register", {
       nom, prenom, email, password, telephone
     });
     const { access_token, user } = res.data;

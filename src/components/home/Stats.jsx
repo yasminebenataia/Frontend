@@ -7,7 +7,7 @@ export default function Stats() {
   const [carsCount, setCarsCount] = useState(0);
 
   useEffect(() => {
-    axios.get("http://localhost:8000/cars?limit=1000")
+    axios.get("https://car-tn-predictions.onrender.com/cars?limit=1000")
       .then(res => setCarsCount(res.data.length))
       .catch(() => setCarsCount(0));
   }, []);

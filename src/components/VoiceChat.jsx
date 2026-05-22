@@ -208,7 +208,7 @@ export default function VoiceChat() {
     formData.append("file", fileToSend, filename);
 
     try {
-      const response = await fetch("http://localhost:8000/chat/audio", {
+      const response = await fetch("https://car-tn-predictions.onrender.com/chat/audio", {
         method: "POST",
         body: formData,
       });

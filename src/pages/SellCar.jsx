@@ -86,7 +86,7 @@ export default function SellCar() {
     setLoadingCars(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await axios.get("http://localhost:8000/my-cars", {
+      const res = await axios.get("https://car-tn-predictions.onrender.com/my-cars", {
         headers: { Authorization: `Bearer ${token}` },
       });
       setMyCars(res.data);
@@ -104,7 +104,7 @@ export default function SellCar() {
     setDeleting(id);
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:8000/cars/${id}`, {
+      await axios.delete(`https://car-tn-predictions.onrender.com/cars/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setMyCars(myCars.filter((c) => c.id !== id));
@@ -180,7 +180,7 @@ export default function SellCar() {
         const formData = new FormData();
         formData.append("file", imageFiles[i]);
         const uploadRes = await axios.post(
-          "http://localhost:8000/upload-image", formData,
+          "https://car-tn-predictions.onrender.com/upload-image", formData,
           { headers: { "Content-Type": "multipart/form-data" } }
         );
         allImageUrls.push(uploadRes.data.image_url);
@@ -213,7 +213,7 @@ export default function SellCar() {
       };
 
       const token = localStorage.getItem("token");
-      await axios.post("http://localhost:8000/cars", payload, {
+      await axios.post("https://car-tn-predictions.onrender.com/cars", payload, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setSuccess(true);

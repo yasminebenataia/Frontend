@@ -27,7 +27,7 @@ export default function MyCars() {
   // ── Charger mes annonces ───────────────────────────────
   useEffect(() => {
     axios
-      .get("http://localhost:8000/my-cars", {
+      .get("https://car-tn-predictions.onrender.com/my-cars", {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => setCars(res.data))
@@ -41,7 +41,7 @@ export default function MyCars() {
       return;
     setDeleting(id);
     try {
-      await axios.delete(`http://localhost:8000/cars/${id}`, {
+      await axios.delete(`https://car-tn-predictions.onrender.com/cars/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setCars(cars.filter((c) => c.id !== id));
@@ -58,7 +58,7 @@ export default function MyCars() {
     setToggling(car.id);
     try {
       await axios.put(
-        `http://localhost:8000/cars/${car.id}/statut`,
+        `https://car-tn-predictions.onrender.com/cars/${car.id}/statut`,
         { statut: newStatut },
         { headers: { Authorization: `Bearer ${token}` } }
       );

@@ -106,7 +106,7 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState("vues");
 
   useEffect(() => {
-    axios.get("http://localhost:8000/dashboard/stats", {
+    axios.get("https://car-tn-predictions.onrender.com/dashboard/stats", {
       headers: { Authorization: `Bearer ${token}` },
     }).then((res) => { setStats(res.data); setLoading(false); })
       .catch(() => setLoading(false));

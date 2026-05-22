@@ -72,7 +72,7 @@ export default function Navbar() {
     if (!user) return;
     const fetchUnreadMessages = () => {
       axios
-        .get("http://localhost:8000/unread-count", {
+        .get("https://car-tn-predictions.onrender.com/unread-count", {
           headers: { Authorization: `Bearer ${token}` },
         })
         .then((res) => setUnreadMessages(res.data.unread))

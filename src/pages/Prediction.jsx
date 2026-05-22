@@ -12,7 +12,7 @@ import {
 } from "recharts";
 import axios from "axios";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = "https://car-tn-predictions.onrender.com";
 
 // ─── Données extraites du dataset automobile_tn ───────────────────────
 const MARQUES_MODELES = {
@@ -847,7 +847,7 @@ export default function Prediction() {
       addEstimation(form, price);
     } catch (error) {
       if (error.response) setApiError(`Erreur serveur: ${error.response.data.detail}`);
-      else setApiError("Impossible de contacter le serveur. Vérifiez que FastAPI tourne sur http://localhost:8000");
+      else setApiError("Impossible de contacter le serveur. Vérifiez que FastAPI tourne sur https://car-tn-predictions.onrender.com");
     } finally {
       setLoading(false);
     }

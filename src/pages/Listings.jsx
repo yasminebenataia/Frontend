@@ -21,7 +21,7 @@ export default function Listings() {
 
   // ── Charger TOUTES les annonces depuis PostgreSQL ──────
   useEffect(() => {
-    axios.get("http://localhost:8000/cars?limit=1000")
+    axios.get("https://car-tn-predictions.onrender.com/cars?limit=1000")
       .then(res => {
         console.log("✅ Annonces reçues:", res.data);
         setAllCars(res.data);

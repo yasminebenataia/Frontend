@@ -4,7 +4,7 @@ import {
   AlertCircle, Sparkles, RotateCcw,
 } from "lucide-react";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = "https://car-tn-predictions.onrender.com";
 const POLL_INTERVAL_MS = 10000;
 const MAX_WAIT_MS = 20 * 60 * 1000;
 
