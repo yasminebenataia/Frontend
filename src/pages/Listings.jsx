@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { SlidersHorizontal, X, MapPin, Fuel, Gauge } from "lucide-react";
 import axios from "axios";
-import FavoriteButton from "../components/ui/FavoriteButton";  // ✅ AJOUTÉ
+import FavoriteButton from "../components/ui/FavoriteButton";
+import NgrokImage from "../components/NgrokImage"; // 🆕 Import du composant NgrokImage
 
 const ENERGIES     = ["Essence", "Diesel", "Hybride", "Électrique", "GPL"];
 const CARROSSERIES = ["Berline", "SUV", "Citadine", "Break", "Coupé", "Cabriolet", "Monospace", "Pick-up"];
@@ -203,11 +204,10 @@ export default function Listings() {
             </div>
           )}
 
-          {/* ✅ Liste de toutes les annonces publiées avec overlay VENDUE */}
+          {/* Liste de toutes les annonces publiées */}
           {!loading && filtered.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {filtered.map(car => {
-                // Récupérer la première image
                 const imageUrl = car.images?.length > 0
                   ? car.images[0]
                   : car.image || "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=800";
@@ -220,18 +220,19 @@ export default function Listings() {
                   >
                     {/* Image avec overlay conditionnel */}
                     <div className="relative overflow-hidden h-48">
-                      <img
+                      {/* 🆕 Remplacement par NgrokImage */}
+                      <NgrokImage
                         src={imageUrl}
                         alt={`${car.make} ${car.model}`}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       
-                      {/* ✅ Bouton favori */}
+                      {/* Bouton favori */}
                       <div className="absolute top-3 right-3 z-10">
                         <FavoriteButton carId={car.id} />
                       </div>
 
-                      {/* ✅ Overlay VENDUE si statut === "vendue" */}
+                      {/* Overlay VENDUE si statut === "vendue" */}
                       {car.statut === "vendue" && (
                         <div className="absolute inset-0 bg-black/40 flex items-center justify-center rounded-t-2xl">
                           <span className="bg-primary text-white text-xs font-black px-4 py-2 rounded-full">

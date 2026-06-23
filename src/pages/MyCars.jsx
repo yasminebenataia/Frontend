@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
+import NgrokImage from "../components/NgrokImage"; // 🆕 Import du composant NgrokImage
 
 export default function MyCars() {
   const [cars, setCars] = useState([]);
@@ -33,7 +34,7 @@ export default function MyCars() {
       .then((res) => setCars(res.data))
       .catch(() => setCars([]))
       .finally(() => setLoading(false));
-  }, []);
+  }, [token]);
 
   // ── Supprimer une annonce ──────────────────────────────
   const handleDelete = async (id) => {
@@ -88,7 +89,7 @@ export default function MyCars() {
           </p>
         </div>
 
-        {/* ✅ Bouton Nouvelle annonce (design professionnel) */}
+        {/* ✅ Bouton Nouvelle annonce */}
         <Link
           to="/sell"
           className="flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-red-700 text-white rounded-xl text-sm font-semibold transition shadow-md hover:shadow-lg"
@@ -118,7 +119,6 @@ export default function MyCars() {
           <p className="text-muted text-sm mb-8">
             Publiez votre première annonce et vendez votre voiture rapidement.
           </p>
-          {/* Lien rapide vers la création */}
           <Link
             to="/sell"
             className="inline-flex items-center gap-2 px-5 py-3 bg-primary hover:bg-red-700 text-white rounded-xl text-sm font-semibold transition"
@@ -138,11 +138,13 @@ export default function MyCars() {
             >
               {/* Image */}
               <div className="relative overflow-hidden h-48">
-                <img
+                {/* 🆕 Utilisation de NgrokImage ici */}
+                <NgrokImage
                   src={car.image}
                   alt={`${car.make} ${car.model}`}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
+                
                 <span className="absolute top-3 left-3 px-3 py-1 bg-primary text-white text-xs font-semibold rounded-full">
                   Mon annonce
                 </span>

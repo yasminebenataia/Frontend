@@ -18,7 +18,10 @@ import Preferences from "./pages/Preferences";
 import Favorites from "./pages/Favorites";
 import ChatBot from "./components/ChatBot";
 import VoiceChat from "./components/VoiceChat";
+import axios from 'axios' // 1. Import axios
 
+// 2. Set the ngrok bypass header globally
+axios.defaults.headers.common['ngrok-skip-browser-warning'] = '69420';
 export default function App() {
   return (
     <BrowserRouter>

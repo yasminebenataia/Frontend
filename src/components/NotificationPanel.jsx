@@ -2,7 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Bell, X, Check, CheckCheck, Car, Trash2 } from "lucide-react";
 import axios from "axios";
-import toast from "react-hot-toast"; // ✅ ajout
+import toast from "react-hot-toast";
+import NgrokImage from "./NgrokImage"; // 🆕 Import du composant NgrokImage (même dossier)
 
 function timeAgo(dateStr) {
   const diff = (Date.now() - new Date(dateStr).getTime()) / 1000;
@@ -225,7 +226,8 @@ export default function NotificationPanel() {
                 >
                   {/* Image voiture */}
                   <div className="w-14 h-11 rounded-xl overflow-hidden flex-shrink-0 bg-darker">
-                    <img
+                    {/* 🆕 Remplacement par le composant NgrokImage */}
+                    <NgrokImage
                       src={notif.image_url}
                       alt={notif.marque}
                       className="w-full h-full object-cover"

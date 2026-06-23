@@ -14,8 +14,9 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { useAuth } from "../../context/AuthContext";
-import { useFavorites } from "../../context/FavoritesContext"; // ✅ import du contexte favoris
+import { useFavorites } from "../../context/FavoritesContext";
 import NotificationPanel from "../NotificationPanel";
+import NgrokImage from "../NgrokImage"; 
 
 // ─────────────────────────────────────────────────────────────
 // Composants réutilisables
@@ -64,7 +65,7 @@ export default function Navbar() {
   const [openProfile, setOpenProfile] = useState(false);
   const [unreadMessages, setUnreadMessages] = useState(0);
   const { user, logout } = useAuth();
-  const { count: favoritesCount } = useFavorites(); // ✅ depuis le contexte
+  const { count: favoritesCount } = useFavorites();
   const token = localStorage.getItem("token");
 
   // Messages non lus
@@ -133,7 +134,9 @@ export default function Navbar() {
               >
                 <div className="w-8 h-8 rounded-full overflow-hidden border border-primary/40 shadow-sm">
                   {user.avatar_url ? (
-                    <img
+                    /* 🆕 Ajout de la clé unique 'key' pour forcer le re-chargement au démarrage */
+                    <NgrokImage
+                      key={user.avatar_url}
                       src={user.avatar_url}
                       alt="avatar"
                       className="w-full h-full object-cover"
@@ -169,7 +172,9 @@ export default function Navbar() {
                       <div className="flex items-center gap-3">
                         <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-primary/50 shadow-md">
                           {user.avatar_url ? (
-                            <img
+                            /* 🆕 Clé ajoutée ici aussi par précaution */
+                            <NgrokImage
+                              key={user.avatar_url}
                               src={user.avatar_url}
                               alt="avatar"
                               className="w-full h-full object-cover"
@@ -286,7 +291,9 @@ export default function Navbar() {
               <div className="flex items-center gap-3 py-3 border-b border-border/50">
                 <div className="w-10 h-10 rounded-full overflow-hidden border border-primary/30">
                   {user.avatar_url ? (
-                    <img
+                    /* 🆕 Clé ajoutée ici aussi */
+                    <NgrokImage
+                      key={user.avatar_url}
                       src={user.avatar_url}
                       alt="avatar"
                       className="w-full h-full object-cover"
