@@ -1,5 +1,5 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   MapPin, Fuel, Settings, Calendar, Gauge, Phone,
   MessageCircle, ArrowLeft, ChevronLeft, ChevronRight, X, CheckCircle,
@@ -9,7 +9,7 @@ import { useAuth } from "../context/AuthContext";
 import CarViewer3D from "../components/CarViewer3D";
 import Car3DGenerator from "../components/Car3DGenerator";
 import FavoriteButton from "../components/ui/FavoriteButton";
-import NgrokImage from "../components/NgrokImage"; // 🆕 Import du nouveau composant
+import NgrokImage from "../components/NgrokImage";
 
 const API_BASE = "https://tricky-suspense-refurnish.ngrok-free.dev";
 
@@ -29,25 +29,64 @@ export default function CarDetail() {
 
   // ── Modèle 3D ──
   const [carModelUrl, setCarModelUrl] = useState(null);
+  const [modelLoading, setModelLoading] = useState(false);
+  const modelBlobRef = useRef(null); // Pour éviter les fuites de mémoire (memory leak)
 
-  // Vérifier si un modèle 3D existe déjà sur le serveur
+  // 🆕 Fonction pour télécharger le modèle .glb via Axios et le convertir en Blob sécurisé
+  const loadModelBlob = async (rawUrl) => {
+    if (!rawUrl) return;
+    setModelLoading(true);
+    try {
+      console.log("[3D] Téléchargement sécurisé du modèle .glb...");
+      const res = await axios.get(rawUrl, {
+        responseType: "blob",
+        headers: { "ngrok-skip-browser-warning": "true" }
+      });
+
+      // Libérer l'ancien Blob s'il y en avait un
+      if (modelBlobRef.current) {
+        URL.revokeObjectURL(modelBlobRef.current);
+      }
+
+      const blobUrl = URL.createObjectURL(res.data);
+      modelBlobRef.current = blobUrl;
+      setCarModelUrl(blobUrl);
+      console.log("✅ Modèle 3D chargé avec succès en Blob local :", blobUrl);
+    } catch (err) {
+      console.error("❌ Échec du téléchargement du fichier GLB :", err);
+    } finally {
+      setModelLoading(false);
+    }
+  };
+
+  // Libérer le Blob lors de la fermeture de la page
+  useEffect(() => {
+    return () => {
+      if (modelBlobRef.current) {
+        URL.revokeObjectURL(modelBlobRef.current);
+      }
+    };
+  }, []);
+
+  // 🆕 Vérifier si un modèle 3D existe sur le serveur au chargement
   useEffect(() => {
     if (!car?.id) return;
 
-    const modelUrl = `${API_BASE}/3d_models/${car.id}.glb`;
+    const rawModelUrl = `${API_BASE}/3d_models/${car.id}.glb`;
 
-    // Faire un HEAD request pour vérifier l'existence sans télécharger
-    fetch(modelUrl, { 
-      method: "HEAD",
-      headers: { "ngrok-skip-browser-warning": "true" } // 🆕 Important pour Ngrok
+    // Requête HEAD rapide avec Axios (Ngrok-safe) pour tester l'existence
+    axios.head(rawModelUrl, {
+      headers: { "ngrok-skip-browser-warning": "true" }
     })
-      .then((res) => {
-        if (res.ok) {
-          console.log("✅ Modèle 3D trouvé sur le serveur:", modelUrl);
-          setCarModelUrl(modelUrl);
-        }
+      .then(() => {
+        // Le fichier existe ! On lance le téléchargement Blob sécurisé
+        loadModelBlob(rawModelUrl);
       })
-      .catch(() => {});
+      .catch(() => {
+        // Fichier introuvable (404), le générateur sera affiché
+        console.log("ℹ️ Aucun modèle 3D trouvé sur le serveur pour cette voiture.");
+        setCarModelUrl(null);
+      });
   }, [car?.id]);
 
   // ── Chargement de la voiture ──
@@ -80,7 +119,6 @@ export default function CarDetail() {
       </div>
     );
 
-  // Construire la liste des photos (les URLs brutes de la BDD)
   const photos =
     car.images?.length > 0
       ? car.images
@@ -125,7 +163,6 @@ export default function CarDetail() {
             <ChevronLeft size={24} />
           </button>
 
-          {/* 🆕 Utilisation de NgrokImage pour la Lightbox */}
           <NgrokImage
             src={photos[activePhoto]}
             alt={`Photo ${activePhoto + 1}`}
@@ -166,13 +203,12 @@ export default function CarDetail() {
       <div className="grid md:grid-cols-2 gap-10">
         {/* ── Colonne de gauche : photos + 3D ── */}
         <div>
-          {/* ── Galerie photos ── */}
+          {/* Galerie photos */}
           <div
             className="relative rounded-2xl overflow-hidden bg-card border border-border cursor-zoom-in"
             style={{ height: "320px" }}
             onClick={() => setLightboxOpen(true)}
           >
-            {/* 🆕 Utilisation de NgrokImage pour l'image principale */}
             <NgrokImage
               src={photos[activePhoto]}
               alt={`${car.make} ${car.model}`}
@@ -203,7 +239,7 @@ export default function CarDetail() {
             )}
           </div>
 
-          {/* ── Miniatures ── */}
+          {/* Miniatures */}
           {photos.length > 1 && (
             <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
               {photos.map((src, idx) => (
@@ -214,7 +250,6 @@ export default function CarDetail() {
                     idx === activePhoto ? "border-primary" : "border-transparent hover:border-border"
                   }`}
                 >
-                  {/* 🆕 Utilisation de NgrokImage pour les miniatures */}
                   <NgrokImage
                     src={src}
                     alt={`miniature ${idx + 1}`}
@@ -229,15 +264,27 @@ export default function CarDetail() {
           {/* ── Section Vue 3D ── */}
           <div className="mt-6">
             <p className="text-xs text-muted uppercase tracking-wider mb-2">Vue 3D</p>
-            {carModelUrl ? (
+            
+            {modelLoading ? (
+              // Squelette d'attente pendant le chargement du Blob 3D
+              <div className="w-full h-64 bg-card border border-border rounded-2xl flex flex-col items-center justify-center">
+                <div className="animate-spin border-2 border-primary border-t-transparent rounded-full w-8 h-8 mb-3" />
+                <p className="text-muted text-xs">Sécurisation du modèle 3D...</p>
+              </div>
+            ) : carModelUrl ? (
+              // ✅ Modèle chargé en Blob sécurisé → affichage
               <CarViewer3D modelUrl={carModelUrl} />
             ) : (
-              <Car3DGenerator carId={car.id} onModelReady={(url) => setCarModelUrl(url)} />
+              // ✅ Pas encore de modèle → afficher le générateur
+              <Car3DGenerator 
+                carId={car.id} 
+                onModelReady={(url) => loadModelBlob(url)} // Télécharge directement la nouvelle création
+              />
             )}
           </div>
         </div>
 
-        {/* ── Colonne de droite : Infos (Inchangé) ── */}
+        {/* ── Colonne de droite ── */}
         <div>
           {car.badge && (
             <span className="inline-block px-3 py-1 bg-primary text-white text-xs rounded-full mb-3">
