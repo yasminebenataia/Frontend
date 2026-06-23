@@ -27,7 +27,7 @@ export default function NotificationPanel() {
 
     const fetchCount = () => {
       axios
-        .get("https://car-tn-predictions.onrender.com/notifications/unread-count", {
+        .get("https://tricky-suspense-refurnish.ngrok-free.dev/notifications/unread-count", {
           headers: { Authorization: `Bearer ${token}` },
         })
         .then((res) => {
@@ -73,7 +73,7 @@ export default function NotificationPanel() {
     if (!token) return;
     setLoading(true);
     axios
-      .get("https://car-tn-predictions.onrender.com/notifications", {
+      .get("https://tricky-suspense-refurnish.ngrok-free.dev/notifications", {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
@@ -104,7 +104,7 @@ export default function NotificationPanel() {
     if (notif.is_read) return;
     try {
       await axios.put(
-        `https://car-tn-predictions.onrender.com/notifications/${notif.id}/read`,
+        `https://tricky-suspense-refurnish.ngrok-free.dev/notifications/${notif.id}/read`,
         {},
         { headers: { Authorization: `Bearer ${token}` } },
       );
@@ -119,7 +119,7 @@ export default function NotificationPanel() {
   const markAllRead = async () => {
     try {
       await axios.put(
-        "https://car-tn-predictions.onrender.com/notifications/read-all",
+        "https://tricky-suspense-refurnish.ngrok-free.dev/notifications/read-all",
         {},
         { headers: { Authorization: `Bearer ${token}` } },
       );
@@ -132,7 +132,7 @@ export default function NotificationPanel() {
   const deleteAll = async () => {
     if (!window.confirm("Supprimer toutes les notifications ?")) return;
     try {
-      await axios.delete("https://car-tn-predictions.onrender.com/notifications", {
+      await axios.delete("https://tricky-suspense-refurnish.ngrok-free.dev/notifications", {
         headers: { Authorization: `Bearer ${token}` },
       });
       setNotifs([]);

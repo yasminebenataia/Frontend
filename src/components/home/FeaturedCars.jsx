@@ -8,7 +8,7 @@ export default function FeaturedCars() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get("https://car-tn-predictions.onrender.com/cars?limit=6")
+    axios.get("https://tricky-suspense-refurnish.ngrok-free.dev/cars?limit=6")
       .then(res => setCars(res.data))
       .catch(() => setCars([]))
       .finally(() => setLoading(false));

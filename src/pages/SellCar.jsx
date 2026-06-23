@@ -86,7 +86,7 @@ export default function SellCar() {
     setLoadingCars(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await axios.get("https://car-tn-predictions.onrender.com/my-cars", {
+      const res = await axios.get("https://tricky-suspense-refurnish.ngrok-free.dev/my-cars", {
         headers: { Authorization: `Bearer ${token}` },
       });
       setMyCars(res.data);
@@ -104,7 +104,7 @@ export default function SellCar() {
     setDeleting(id);
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`https://car-tn-predictions.onrender.com/cars/${id}`, {
+      await axios.delete(`https://tricky-suspense-refurnish.ngrok-free.dev/cars/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setMyCars(myCars.filter((c) => c.id !== id));
@@ -180,7 +180,7 @@ export default function SellCar() {
         const formData = new FormData();
         formData.append("file", imageFiles[i]);
         const uploadRes = await axios.post(
-          "https://car-tn-predictions.onrender.com/upload-image", formData,
+          "https://tricky-suspense-refurnish.ngrok-free.dev/upload-image", formData,
           { headers: { "Content-Type": "multipart/form-data" } }
         );
         allImageUrls.push(uploadRes.data.image_url);
@@ -213,7 +213,7 @@ export default function SellCar() {
       };
 
       const token = localStorage.getItem("token");
-      await axios.post("https://car-tn-predictions.onrender.com/cars", payload, {
+      await axios.post("https://tricky-suspense-refurnish.ngrok-free.dev/cars", payload, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setSuccess(true);

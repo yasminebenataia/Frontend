@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "https://car-tn-predictions.onrender.com",
+  baseURL: "https://tricky-suspense-refurnish.ngrok-free.dev",
   headers: { "Content-Type": "application/json" },
 });
 

@@ -9,7 +9,7 @@ export function FavoritesProvider({ children }) {
 
   useEffect(() => {
     if (!token) return;
-    axios.get("https://car-tn-predictions.onrender.com/favorites/ids", {
+    axios.get("https://tricky-suspense-refurnish.ngrok-free.dev/favorites/ids", {
       headers: { Authorization: `Bearer ${token}` }
     })
     .then(res => setFavoriteIds(res.data.ids))
@@ -30,11 +30,11 @@ export function FavoritesProvider({ children }) {
 
     try {
       if (isFav) {
-        await axios.delete(`https://car-tn-predictions.onrender.com/favorites/${carId}`, {
+        await axios.delete(`https://tricky-suspense-refurnish.ngrok-free.dev/favorites/${carId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
       } else {
-        await axios.post(`https://car-tn-predictions.onrender.com/favorites/${carId}`, {}, {
+        await axios.post(`https://tricky-suspense-refurnish.ngrok-free.dev/favorites/${carId}`, {}, {
           headers: { Authorization: `Bearer ${token}` }
         });
       }

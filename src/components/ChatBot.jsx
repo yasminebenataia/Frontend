@@ -116,7 +116,7 @@ export default function ChatBot() {
     setLoading(true);
 
     try {
-      const response = await fetch("https://car-tn-predictions.onrender.com/chat", {
+      const response = await fetch("https://tricky-suspense-refurnish.ngrok-free.dev/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -22,7 +22,7 @@ export default function Chat() {
 
   const fetchMessages = useCallback(() => {
     axios
-      .get(`https://car-tn-predictions.onrender.com/messages/${other_id}/${car_id}`, {
+      .get(`https://tricky-suspense-refurnish.ngrok-free.dev/messages/${other_id}/${car_id}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => setMessages(res.data))
@@ -31,7 +31,7 @@ export default function Chat() {
 
   useEffect(() => {
     axios
-      .get(`https://car-tn-predictions.onrender.com/cars/${car_id}`)
+      .get(`https://tricky-suspense-refurnish.ngrok-free.dev/cars/${car_id}`)
       .then((res) => {
         setCarInfo(res.data);
         setOtherUser({ nom: res.data.vendeur_nom });
@@ -76,7 +76,7 @@ export default function Chat() {
 
     try {
       await axios.post(
-        "https://car-tn-predictions.onrender.com/messages",
+        "https://tricky-suspense-refurnish.ngrok-free.dev/messages",
         { receiver_id: parseInt(other_id), car_id: parseInt(car_id), content: text },
         { headers: { Authorization: `Bearer ${token}` } }
       );

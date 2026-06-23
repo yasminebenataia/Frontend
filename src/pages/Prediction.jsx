@@ -12,7 +12,7 @@ import {
 } from "recharts";
 import axios from "axios";
 
-const API_BASE = "https://car-tn-predictions.onrender.com";
+const API_BASE = "https://tricky-suspense-refurnish.ngrok-free.dev";
 
 // ─── Données extraites du dataset automobile_tn ───────────────────────
 const MARQUES_MODELES = {
@@ -847,7 +847,7 @@ export default function Prediction() {
       addEstimation(form, price);
     } catch (error) {
       if (error.response) setApiError(`Erreur serveur: ${error.response.data.detail}`);
-      else setApiError("Impossible de contacter le serveur. Vérifiez que FastAPI tourne sur https://car-tn-predictions.onrender.com");
+      else setApiError("Impossible de contacter le serveur. Vérifiez que FastAPI tourne sur https://tricky-suspense-refurnish.ngrok-free.dev");
     } finally {
       setLoading(false);
     }

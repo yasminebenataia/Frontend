@@ -11,7 +11,7 @@ export default function Messages() {
 
   useEffect(() => {
     axios
-      .get("https://car-tn-predictions.onrender.com/conversations", {
+      .get("https://tricky-suspense-refurnish.ngrok-free.dev/conversations", {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {

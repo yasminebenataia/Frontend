@@ -89,7 +89,7 @@ export default function Preferences() {
   });
 
   useEffect(() => {
-    axios.get("https://car-tn-predictions.onrender.com/preferences", {
+    axios.get("https://tricky-suspense-refurnish.ngrok-free.dev/preferences", {
       headers: { Authorization: `Bearer ${token}` }
     }).then(res => {
       setPrefs({
@@ -114,7 +114,7 @@ export default function Preferences() {
     setError("");
     setSuccess("");
     try {
-      await axios.put("https://car-tn-predictions.onrender.com/preferences", prefs, {
+      await axios.put("https://tricky-suspense-refurnish.ngrok-free.dev/preferences", prefs, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setSuccess("Préférences sauvegardées ! Vous allez être redirigé...");
